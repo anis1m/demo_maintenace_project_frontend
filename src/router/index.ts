@@ -18,22 +18,22 @@ const router = createRouter({
           component: () => import("../views/Dashboard.vue")
         },
         {
-          path: "category",
+          path: "category/:id?",
           name: "Category",
           component: () => import("../views/Category.vue")
         },
         {
-          path: "subcategory",
+          path: "subcategory/:id?",
           name: "Subcategory",
           component: () => import("../views/Subcategory.vue")
         },
         {
-          path: "tasks",
+          path: "tasks/:id?",
           name: "Tasks",
           component: () => import("../views/Tasks.vue")
         },
         {
-          path: "machines",
+          path: "machines/:id?",
           name: "Machines",
           component: () => import("../views/Machines.vue")
         }

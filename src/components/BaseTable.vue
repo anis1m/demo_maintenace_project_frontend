@@ -1,7 +1,10 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { useRouter, useRoute } from "vue-router";
 import "../assets/styles/BaseTable.css"
+import Swal from "sweetalert2";
+
 
 interface TableColumn {
   key: string;
@@ -9,13 +12,40 @@ interface TableColumn {
   align?: "left" | "center" | "right";
 }
 
+const route = useRoute();
+
 const props = defineProps<{
   columns: TableColumn[];
   data: Record<string, any>[];
   loading?: boolean;
+  action?: (id:string) => void;
 }>();
 
 const hasData = computed(() => props.data.length > 0);
+const router = useRouter();
+
+function redirect(id: string)
+{
+   router.push({
+    name: "Category",
+    params: {
+      id: id
+    }
+  });
+}
+
+function handleDelete()
+{
+   Swal.fire({
+    title:"Are you sure",
+    showConfirmButton: true,
+    showCancelButton: true
+   }).then(res=>{
+    if(res.isConfirmed){
+      //props.action(route.params.id ?? "")
+    }
+   })
+}
 </script>
 
 <template>
@@ -55,8 +85,8 @@ const hasData = computed(() => props.data.length > 0);
           >
             {{ row[column.key] }}
           </td>
-          <td title="Edit" class="table-action"><i class="bi bi-pen"/></td>
-          <td title="Delete" class="table-action"><i class="bi bi-trash"/></td>
+          <td @click="redirect(row.id)" title="Edit" class="table-action"><i class="bi bi-pen"/></td>
+          <td  title="Delete" class="table-action"><i class="bi bi-trash"/></td>
         </tr>
       </tbody>
     </table>

@@ -8,13 +8,23 @@ export const getAllCategories = async (): Promise<ApiResponse<Category[]>> => {
   return response.data;
 };
 
-export const createCategory = async (
-  category: CategoryForm
-): Promise<ApiResponse<Category>> => {
+export const getSingleCategory = async (id: string): Promise<ApiResponse<Category>> => {
+  const response = await api.get<ApiResponse<Category>>(`/categories/${id}`);
+
+  return response.data;
+};
+
+export const createCategory = async (category: CategoryForm): Promise<ApiResponse<Category>> => {
   const response = await api.post<ApiResponse<Category>>(
     "/categories",
     category
   );
+
+  return response.data;
+};
+
+export const deleteSingleCategory = async (id: string): Promise<ApiResponse<Category>> => {
+  const response = await api.delete<ApiResponse<Category>>(`/categories/${id}`);
 
   return response.data;
 };
