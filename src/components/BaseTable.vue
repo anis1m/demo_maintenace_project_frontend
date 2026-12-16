@@ -30,6 +30,7 @@ const hasData = computed(() => props.data.length > 0);
           >
             {{ column.label }}
           </th>
+          <th colspan="2">Action</th>
         </tr>
       </thead>
 
@@ -54,6 +55,8 @@ const hasData = computed(() => props.data.length > 0);
           >
             {{ row[column.key] }}
           </td>
+          <td title="Edit" class="table-action"><i class="bi bi-pen"/></td>
+          <td title="Delete" class="table-action"><i class="bi bi-trash"/></td>
         </tr>
       </tbody>
     </table>

@@ -1,3 +1,16 @@
+<script setup lang="ts">
+import Sidebar from "../components/Sidebar.vue";
+import "../assets/styles/Home.css"
+</script>
+
 <template>
-  <h1>Home Page</h1>
+  <div class="app-layout">
+
+    <Sidebar />
+
+    <main class="main-content">
+      <RouterView />
+    </main>
+
+  </div>
 </template>

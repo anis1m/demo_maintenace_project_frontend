@@ -1,28 +1,45 @@
-import { createRouter, createWebHistory } from 'vue-router'
+
+import { createRouter, createWebHistory } from "vue-router";
 
 import Home from "../views/Home.vue";
-import Category from "../views/Category.vue";
-import Subcategory from "../views/Subcategory.vue";
-
-const routes = [
-  {
-    path: "/",
-    component: Home
-  },
-  {
-    path: "/category",
-    component: Category
-  },
-  {
-    path: "/subcategory",
-    component: Subcategory
-  }
-];
-
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes,
-})
+  history: createWebHistory(),
 
-export default router
+  routes: [
+    {
+      path: "/",
+      component: Home,
+
+      children: [
+        {
+          path: "",
+          name: "Dashboard",
+          component: () => import("../views/Dashboard.vue")
+        },
+        {
+          path: "category",
+          name: "Category",
+          component: () => import("../views/Category.vue")
+        },
+        {
+          path: "subcategory",
+          name: "Subcategory",
+          component: () => import("../views/Subcategory.vue")
+        },
+        {
+          path: "tasks",
+          name: "Tasks",
+          component: () => import("../views/Tasks.vue")
+        },
+        {
+          path: "machines",
+          name: "Machines",
+          component: () => import("../views/Machines.vue")
+        }
+      ]
+    }
+  ]
+});
+
+export default router;

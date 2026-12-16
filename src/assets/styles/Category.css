@@ -1,0 +1,30 @@
+.category-page {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100%;
+  background: #f5f7fb;
+}
+
+.category-card {
+  width: 100%;
+  max-width: 650px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 30px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+@media (max-width: 600px) {
+  .category-page {
+    padding: 15px;
+  }
+
+  .category-card {
+    padding: 20px;
+  }
+}
