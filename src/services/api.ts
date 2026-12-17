@@ -7,4 +7,15 @@ const api = axios.create({
   }
 });
 
+// Response interceptor
+api.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error)) {
+      return Promise.reject(error.response?.data?.message);  
+    } 
+    return Promise.reject(null);
+  }
+);
+
 export default api;

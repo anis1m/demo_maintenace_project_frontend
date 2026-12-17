@@ -1,110 +1,115 @@
 <script setup lang="ts">
-import { ref, onMounted, reactive, watch, inject } from "vue";
-import { getAllCategories, createCategory, getSingleCategory, deleteSingleCategory } from "../services/categoryService";
-import type { Category, CategoryForm } from "../types/category";
-import "../assets/styles/Form.css";
-import "../assets/styles/Category.css";
-import { useToast } from "vue-toast-notification";
-import BaseTable from "../components/BaseTable.vue";
-import { useRoute } from "vue-router";
-import { ScrollContextKey } from "../context/scrollContext.ts";
+import { ref, onMounted, reactive, watch, inject } from 'vue'
+import {
+  getAllCategories,
+  createCategory,
+  getSingleCategory,
+  deleteSingleCategory,
+  updateCategory,
+} from '../services/categoryService'
+import type { Category, CategoryForm } from '../types/category'
+import '../assets/styles/Form.css'
+import '../assets/styles/Category.css'
+import { useToast } from 'vue-toast-notification'
+import BaseTable from '../components/BaseTable.vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ScrollContextKey } from '../context/scrollContext.ts'
 
-const toast = useToast();
+const toast = useToast()
 
-const categories = ref<Category[]>([]);
-const refresh = ref<boolean>(false);
-
-
+const categories = ref<Category[]>([])
+const refresh = ref<boolean>(false)
 
 const columns = [
-  { key: "id", label: "Category ID" },
-  { key: "name", label: "Category Name" },
-  { key: "description", label: "Description" },
-];
+  { key: 'id', label: 'Category ID' },
+  { key: 'name', label: 'Category Name' },
+  { key: 'description', label: 'Description' },
+]
 
-const route = useRoute();
+const route = useRoute()
+const router = useRouter()
 
 const initialForm = (): CategoryForm => ({
-  name: "",
-  description: ""
-});
+  name: '',
+  description: '',
+})
 
-const scrollToTop = inject(ScrollContextKey);
+const scrollToTop = inject(ScrollContextKey)
 
-const form = reactive<CategoryForm>(initialForm());
+const form = reactive<CategoryForm>(initialForm())
 
 const fetchCategories = async () => {
   try {
-    const result = await getAllCategories();
-    categories.value = result.data ?? [];
-    
+    const result = await getAllCategories()
+    categories.value = result.data ?? []
   } catch (error) {
-    console.error(error);
+    console.error(error)
   }
-};
+}
 
 const fetchSingleCategory = async (id: string) => {
   try {
-    const result = await getSingleCategory(id);
-    Object.assign(form, result.data);
-    if(scrollToTop){
-      scrollToTop();
-    }
+    const result = await getSingleCategory(id)
+    Object.assign(form, result.data)
+    if (scrollToTop) scrollToTop()
   } catch (error) {
-    console.error(error);
+    console.error(error)
   }
-};
+}
 
 const deleteCategory = async (id: string) => {
   try {
-    const result = await deleteSingleCategory(id);
-    if(result.success){
-       toast.success(result.message ?? "");
-       refresh.value = !refresh.value;
+    const result = await deleteSingleCategory(id)
+    if (result.success) {
+      if (result.message) toast.success(result.message)
+      refresh.value = !refresh.value
+    } else {
+      if (result.message) toast.error(result.message)
     }
-    else{
-      toast.error(result.message ?? "");
-    }
-    
   } catch (error) {
-    console.error(error);
+    console.error(error)
   }
-};
+}
 
-watch(refresh, fetchCategories,  { immediate: true });
+watch(refresh, fetchCategories, { immediate: true })
 
-watch(()=> route.params.id, 
-      (newId)=>{
-        fetchSingleCategory(String(newId ?? "0"));
-      }, 
-      { immediate: true }
-);
+watch(
+  () => route.params.id,
+  (newId) => {
+    fetchSingleCategory(String(newId ?? '0'))
+  },
+  { immediate: true },
+)
 
 async function handleSubmit() {
   try {
-    const response = await createCategory(form);
-    if(response.success){
-       toast.success(response.message ?? "");
-       refresh.value = !refresh.value;
+    let response = null
+    if (route.params.id) {
+      response = await updateCategory({ id: Number(route.params.id ?? '0'), ...form })
+    } else {
+      response = await createCategory(form)
     }
-    else{
-      toast.error(response.message ?? "");
+    if (response.success) {
+      if (response.message) toast.success(response.message)
+      refresh.value = !refresh.value
+    } else {
+      if (response.message) toast.error(response.message)
     }
-    resetForm();
+    resetForm()
   } catch (error) {
-    console.error(error);
+    if (error) toast.error(String(error))
   }
 }
 
 function resetForm() {
-  Object.assign(form, initialForm());
+  Object.assign(form, initialForm())
+  router.push('/category')
 }
 </script>
 
 <template>
   <div class="category-page">
     <div class="category-card">
-
       <!-- Header -->
       <div class="form-header">
         <div class="header-icon">
@@ -112,7 +117,8 @@ function resetForm() {
         </div>
 
         <div>
-          <h2>Add Category</h2>
+          <h2 v-if="route.params.id">Update Category</h2>
+          <h2 v-else>Add Category</h2>
           <p>Create and manage your task categories.</p>
         </div>
       </div>
@@ -121,7 +127,6 @@ function resetForm() {
 
       <!-- Form -->
       <form @submit.prevent="handleSubmit">
-
         <div class="form-group">
           <label for="name">Category Name <span>*</span></label>
           <input
@@ -143,26 +148,17 @@ function resetForm() {
           ></textarea>
         </div>
 
-        
-
         <!-- Actions -->
         <div class="form-actions">
-          <button
-            type="button"
-            class="btn-cancel"
-            @click="resetForm"
-          >
-            Cancel
-          </button>
+          <button type="button" class="btn-cancel" @click="resetForm">Cancel</button>
 
           <button type="submit" class="btn-submit">
-            <i class="bi bi-plus-lg"></i>
-            Save Category
+            <i :class="route.params.id ? 'bi bi-pen' : 'bi bi-plus-lg'"></i>
+            {{ route.params.id ? 'Update ' : 'Save ' }}
           </button>
         </div>
-
       </form>
     </div>
-    <BaseTable :columns="columns" :data="categories" :action="deleteCategory"/>
+    <BaseTable :columns="columns" :data="categories" :action="deleteCategory" />
   </div>
 </template>
