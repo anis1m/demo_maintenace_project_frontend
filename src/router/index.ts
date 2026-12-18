@@ -1,45 +1,44 @@
+import { createRouter, createWebHistory } from 'vue-router'
 
-import { createRouter, createWebHistory } from "vue-router";
-
-import Home from "../views/Home.vue";
+import Home from '../views/Home.vue'
 
 const router = createRouter({
   history: createWebHistory(),
 
   routes: [
     {
-      path: "/",
+      path: '/',
       component: Home,
 
       children: [
         {
-          path: "",
-          name: "Dashboard",
-          component: () => import("../views/Dashboard.vue")
+          path: '',
+          name: 'Dashboard',
+          component: () => import('../views/Dashboard.vue'),
         },
         {
-          path: "category/:id?",
-          name: "Category",
-          component: () => import("../views/Category.vue")
+          path: 'category/:id?',
+          name: 'Category',
+          component: () => import('../views/Category.vue'),
         },
         {
-          path: "subcategory/:id?",
-          name: "Subcategory",
-          component: () => import("../views/Subcategory.vue")
+          path: 'tasklogs',
+          name: 'TaskLogs',
+          component: () => import('../views/TaskLogs.vue'),
         },
         {
-          path: "tasks/:id?",
-          name: "Tasks",
-          component: () => import("../views/Tasks.vue")
+          path: 'tasks/:id?',
+          name: 'Tasks',
+          component: () => import('../views/Tasks.vue'),
         },
         {
-          path: "machines/:id?",
-          name: "Machines",
-          component: () => import("../views/Machines.vue")
-        }
-      ]
-    }
-  ]
-});
+          path: 'machines/:id?',
+          name: 'Machines',
+          component: () => import('../views/Machines.vue'),
+        },
+      ],
+    },
+  ],
+})
 
-export default router;
+export default router

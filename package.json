@@ -15,6 +15,7 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@vueform/multiselect": "^2.6.11",
     "axios": "^1.22.0",
     "bootstrap-icons": "^1.13.2",
     "pinia": "^4.1.0",

@@ -8,6 +8,12 @@ export const getAllCategories = async (): Promise<ApiResponse<Category[]>> => {
   return response.data
 }
 
+export const getCategoriesDropdown = async (): Promise<ApiResponse<Category[]>> => {
+  const response = await api.get<ApiResponse<Category[]>>('/categories/dropdown')
+
+  return response.data
+}
+
 export const getSingleCategory = async (id: string): Promise<ApiResponse<Category>> => {
   const response = await api.get<ApiResponse<Category>>(`/categories/${id}`)
 
