@@ -14,18 +14,25 @@ import { useToast } from 'vue-toast-notification'
 import BaseTable from '../components/BaseTable.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ScrollContextKey } from '../context/scrollContext.ts'
+import { getAllTasks } from '../services/taskService.ts'
+import type { Task } from '../types/task.ts'
+import Taskpopup from '@/components/Taskpopup.vue'
 
 const toast = useToast()
 
-const categories = ref<Category[]>([])
+const tasks = ref<Task[]>([])
 const refresh = ref<boolean>(false)
+const isopen = ref<boolean>(false)
+const taskId = ref<number>(0)
 
 const columns = [
   { key: 'id', label: 'Task ID' },
   { key: 'name', label: 'Task Name' },
   { key: 'description', label: 'Task Description' },
   { key: 'machine', label: 'Machine Name' },
-  { key: 'last_comletion_date', label: 'Last Completion Date' },
+  { key: 'taskdatetype', label: 'Date Type' },
+  { key: 'taskdatevalue', label: 'Recurring Duration' },
+  { key: 'last_completion_date', label: 'Last Completion Date' },
   { key: 'next_due_date', label: 'Next Due Date' },
 ]
 
@@ -41,10 +48,10 @@ const scrollToTop = inject(ScrollContextKey)
 
 const form = reactive<CategoryForm>(initialForm())
 
-const fetchCategories = async () => {
+const fetchtasks = async () => {
   try {
-    const result = await getAllCategories()
-    categories.value = result.data ?? []
+    const result = await getAllTasks()
+    tasks.value = result.data ?? []
   } catch (error) {
     console.error(error)
   }
@@ -74,15 +81,12 @@ const deleteCategory = async (id: string) => {
   }
 }
 
-watch(refresh, fetchCategories, { immediate: true })
+function viewtask(id: string): void {
+  taskId.value = Number(id)
+  isopen.value = true
+}
 
-watch(
-  () => route.params.id,
-  (newId) => {
-    fetchSingleCategory(String(newId ?? '0'))
-  },
-  { immediate: true },
-)
+watch(refresh, fetchtasks, { immediate: true })
 
 async function handleSubmit() {
   try {
@@ -163,6 +167,7 @@ function resetForm() {
         </div>
       </form> 
     </div>-->
-    <BaseTable :columns="columns" :data="categories" :action="deleteCategory" />
+    <BaseTable :columns="columns" :data="tasks" :view="viewtask" />
+    <Taskpopup :isopen="isopen" @close="isopen = false" :taskId="taskId" />
   </div>
 </template>

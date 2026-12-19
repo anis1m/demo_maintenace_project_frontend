@@ -2,6 +2,7 @@ import api from './api'
 import type { Category, CategoryForm } from '../types/category'
 import type { ApiResponse } from '../types/api'
 import type { Task } from '../types/task'
+import type { Machine } from '../types/machine'
 
 export const getAllTasks = async (): Promise<ApiResponse<Task[]>> => {
   const response = await api.get<ApiResponse<Task[]>>('/tasks')
@@ -15,8 +16,22 @@ export const getCategoriesDropdown = async (): Promise<ApiResponse<Category[]>> 
   return response.data
 }
 
-export const getSingleCategory = async (id: string): Promise<ApiResponse<Category>> => {
-  const response = await api.get<ApiResponse<Category>>(`/categories/${id}`)
+export const getSingleTask = async (
+  id: number,
+): Promise<
+  ApiResponse<{
+    tasks: Task
+    machines: Machine
+    categories: Category
+  }>
+> => {
+  const response = await api.get<
+    ApiResponse<{
+      tasks: Task
+      machines: Machine
+      categories: Category
+    }>
+  >(`/tasks/${id}`)
 
   return response.data
 }

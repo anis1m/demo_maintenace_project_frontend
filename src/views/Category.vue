@@ -57,6 +57,15 @@ const fetchSingleCategory = async (id: string) => {
   }
 }
 
+function redirect(id: string) {
+  router.push({
+    name: 'Category',
+    params: {
+      id: id,
+    },
+  })
+}
+
 const deleteCategory = async (id: string) => {
   try {
     const result = await deleteSingleCategory(id)
@@ -135,6 +144,7 @@ function resetForm() {
             type="text"
             placeholder="Enter category name"
             required
+            maxlength="200"
           />
         </div>
 
@@ -145,6 +155,7 @@ function resetForm() {
             v-model.trim="form.description"
             placeholder="Enter category description..."
             rows="4"
+            maxlength="500"
           ></textarea>
         </div>
 
@@ -159,6 +170,6 @@ function resetForm() {
         </div>
       </form>
     </div>
-    <BaseTable :columns="columns" :data="categories" :action="deleteCategory" />
+    <BaseTable :columns="columns" :data="categories" :delete="deleteCategory" :edit="redirect" />
   </div>
 </template>

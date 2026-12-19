@@ -4,3 +4,9 @@ export interface TaskLog {
   duedate?: Date
   completed_date?: Date
 }
+
+export interface TaskLogForm {
+  taskId: number
+  startDate: string
+  endDate: string
+}

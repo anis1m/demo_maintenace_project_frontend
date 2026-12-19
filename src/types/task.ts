@@ -14,5 +14,4 @@ export interface TaskForm {
   taskdatetype?: 'Day' | 'Month' | 'Year' | null
   taskdatevalue: number | null
   completed_date: Date | null
-  markascompleted: boolean
 }

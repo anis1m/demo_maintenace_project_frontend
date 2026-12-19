@@ -19,6 +19,7 @@ import Multiselect from '@vueform/multiselect'
 import '@vueform/multiselect/themes/default.css'
 import type { Machine, MachineForm } from '../types/machine.ts'
 import { createMachine, getAllMachines } from '../services/machineService.ts'
+import type { TaskForm } from '../types/task.ts'
 
 const toast = useToast()
 
@@ -54,7 +55,6 @@ function addTask(): void {
     taskdatetype: null,
     taskdatevalue: null,
     completed_date: null,
-    markascompleted: false,
   })
 }
 
@@ -69,6 +69,19 @@ const fetchCategories = async () => {
   } catch (error) {
     console.error(error)
   }
+}
+
+const handleTaskDateInput = (event: Event, task: TaskForm) => {
+  const input = event.target as HTMLInputElement
+
+  // Allow only digits and maximum 3 characters
+  const value = input.value.replace(/\D/g, '').slice(0, 3)
+
+  // Update displayed input
+  input.value = value
+
+  // Update task property
+  task.taskdatevalue = value === '' ? null : Number(value)
 }
 
 const fetchMachines = async () => {
@@ -169,6 +182,7 @@ function resetForm() {
             type="text"
             placeholder="Enter Machine name"
             required
+            maxlength="200"
           />
         </div>
         <div class="form-group">
@@ -192,6 +206,7 @@ function resetForm() {
             v-model.trim="form.description"
             placeholder="Enter Machine description..."
             rows="4"
+            maxlength="500"
           ></textarea>
         </div>
 
@@ -213,16 +228,18 @@ function resetForm() {
                 v-model.trim="task.name"
                 placeholder="Enter Task Name..."
                 type="text"
+                maxlength="200"
               />
             </div>
             <div class="form-group">
               <label for="task.description">Description</label>
-              <input
+              <textarea
                 id="task.description"
                 v-model.trim="task.description"
                 placeholder="Enter Task Description..."
-                type="text"
-              />
+                rows="4"
+                maxlength="500"
+              ></textarea>
             </div>
             <div class="form-group">
               <label for="task.taskdatetype">Task Date Type</label>
@@ -236,9 +253,12 @@ function resetForm() {
             <div class="form-group">
               <label for="task.taskdatevalue">Task Date Value</label>
               <input
-                type="number"
+                type="text"
+                inputmode="numeric"
+                maxlength="3"
                 id="task.taskdatevalue"
-                v-model="task.taskdatevalue"
+                :value="task.taskdatevalue ?? ''"
+                @input="handleTaskDateInput($event, task)"
                 placeholder="Enter Task Date Value"
               />
             </div>

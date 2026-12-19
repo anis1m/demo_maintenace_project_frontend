@@ -16,20 +16,13 @@ const props = defineProps<{
   columns: TableColumn[]
   data: Record<string, any>[]
   loading?: boolean
-  action?: (id: string) => void
+  view?: (id: string) => void
+  edit?: (id: string) => void
+  delete?: (id: string) => void
 }>()
 
 const hasData = computed(() => props.data.length > 0)
 const router = useRouter()
-
-function redirect(id: string) {
-  router.push({
-    name: 'Category',
-    params: {
-      id: id,
-    },
-  })
-}
 
 function handleDelete(id: string) {
   Swal.fire({
@@ -38,7 +31,7 @@ function handleDelete(id: string) {
     showCancelButton: true,
   }).then((res) => {
     if (res.isConfirmed) {
-      if (props.action) props.action(id)
+      if (props.delete) props.delete(id)
     }
   })
 }
@@ -56,7 +49,7 @@ function handleDelete(id: string) {
           >
             {{ column.label }}
           </th>
-          <th colspan="2">Action</th>
+          <th colspan="3">Action</th>
         </tr>
       </thead>
 
@@ -77,11 +70,16 @@ function handleDelete(id: string) {
           >
             {{ row[column.key] }}
           </td>
-          <td @click="redirect(row.id)" title="Edit" class="table-action">
-            <i class="bi bi-pen" />
+
+          <td @click="props.view && props.view(row.id)" title="View" class="table-action">
+            <i class="bi bi-eye-fill" />
+          </td>
+
+          <td @click="props.edit && props.edit(row.id)" title="Edit" class="table-action">
+            <i class="bi bi-pen-fill" />
           </td>
           <td @click="handleDelete(row.id)" title="Delete" class="table-action">
-            <i class="bi bi-trash" />
+            <i class="bi bi-trash-fill" />
           </td>
         </tr>
       </tbody>
