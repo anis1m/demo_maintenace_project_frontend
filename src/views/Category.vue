@@ -30,6 +30,7 @@ const route = useRoute()
 const router = useRouter()
 
 const initialForm = (): CategoryForm => ({
+  id: 0,
   name: '',
   description: '',
 })
@@ -57,15 +58,6 @@ const fetchSingleCategory = async (id: string) => {
   }
 }
 
-function redirect(id: string) {
-  router.push({
-    name: 'Category',
-    params: {
-      id: id,
-    },
-  })
-}
-
 const deleteCategory = async (id: string) => {
   try {
     const result = await deleteSingleCategory(id)
@@ -82,19 +74,11 @@ const deleteCategory = async (id: string) => {
 
 watch(refresh, fetchCategories, { immediate: true })
 
-watch(
-  () => route.params.id,
-  (newId) => {
-    fetchSingleCategory(String(newId ?? '0'))
-  },
-  { immediate: true },
-)
-
 async function handleSubmit() {
   try {
     let response = null
-    if (route.params.id) {
-      response = await updateCategory({ id: Number(route.params.id ?? '0'), ...form })
+    if (form.id) {
+      response = await updateCategory(form)
     } else {
       response = await createCategory(form)
     }
@@ -112,7 +96,6 @@ async function handleSubmit() {
 
 function resetForm() {
   Object.assign(form, initialForm())
-  router.push('/category')
 }
 </script>
 
@@ -126,7 +109,7 @@ function resetForm() {
         </div>
 
         <div>
-          <h2 v-if="route.params.id">Update Category</h2>
+          <h2 v-if="form.id">Update Category</h2>
           <h2 v-else>Add Category</h2>
           <p>Create and manage your task categories.</p>
         </div>
@@ -164,12 +147,17 @@ function resetForm() {
           <button type="button" class="btn-cancel" @click="resetForm">Cancel</button>
 
           <button type="submit" class="btn-submit">
-            <i :class="route.params.id ? 'bi bi-pen' : 'bi bi-plus-lg'"></i>
-            {{ route.params.id ? 'Update ' : 'Save ' }}
+            <i :class="form.id ? 'bi bi-pen' : 'bi bi-plus-lg'"></i>
+            {{ form.id ? 'Update ' : 'Save ' }}
           </button>
         </div>
       </form>
     </div>
-    <BaseTable :columns="columns" :data="categories" :delete="deleteCategory" :edit="redirect" />
+    <BaseTable
+      :columns="columns"
+      :data="categories"
+      :delete="deleteCategory"
+      :edit="fetchSingleCategory"
+    />
   </div>
 </template>

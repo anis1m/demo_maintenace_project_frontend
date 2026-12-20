@@ -1,7 +1,7 @@
 import api from './api'
 import type { Category, CategoryForm } from '../types/category'
 import type { ApiResponse } from '../types/api'
-import type { Task } from '../types/task'
+import type { Task, TaskForm } from '../types/task'
 import type { Machine } from '../types/machine'
 
 export const getAllTasks = async (): Promise<ApiResponse<Task[]>> => {
@@ -36,20 +36,14 @@ export const getSingleTask = async (
   return response.data
 }
 
-export const createCategory = async (category: CategoryForm): Promise<ApiResponse<Category>> => {
-  const response = await api.post<ApiResponse<Category>>('/categories', category)
+export const updateTask = async (task: TaskForm): Promise<ApiResponse<Task>> => {
+  const response = await api.put<ApiResponse<Task>>(`/tasks/${task.id}`, task)
 
   return response.data
 }
 
-export const updateCategory = async (category: Category): Promise<ApiResponse<Category>> => {
-  const response = await api.put<ApiResponse<Category>>(`/categories/${category.id}`, category)
-
-  return response.data
-}
-
-export const deleteSingleCategory = async (id: string): Promise<ApiResponse<Category>> => {
-  const response = await api.delete<ApiResponse<Category>>(`/categories/${id}`)
+export const deleteSingleTask = async (id: string): Promise<ApiResponse<Task>> => {
+  const response = await api.delete<ApiResponse<Task>>(`/tasks/${id}`)
 
   return response.data
 }

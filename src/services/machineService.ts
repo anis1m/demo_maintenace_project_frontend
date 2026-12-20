@@ -9,8 +9,8 @@ export const getAllMachines = async (): Promise<ApiResponse<Machine[]>> => {
   return response.data
 }
 
-export const getSingleCategory = async (id: string): Promise<ApiResponse<Category>> => {
-  const response = await api.get<ApiResponse<Category>>(`/categories/${id}`)
+export const getSingleMachine = async (id: string): Promise<ApiResponse<Machine>> => {
+  const response = await api.get<ApiResponse<Machine>>(`/machines/${id}`)
 
   return response.data
 }
@@ -21,13 +21,13 @@ export const createMachine = async (machine: MachineForm): Promise<ApiResponse<M
   return response.data
 }
 
-export const updateCategory = async (category: Category): Promise<ApiResponse<Category>> => {
-  const response = await api.put<ApiResponse<Category>>(`/categories/${category.id}`, category)
+export const updateMachine = async (machine: MachineForm): Promise<ApiResponse<Machine>> => {
+  const response = await api.put<ApiResponse<Machine>>(`/machines/${machine.id}`, machine)
 
   return response.data
 }
 
-export const deleteSingleCategory = async (id: string): Promise<ApiResponse<Category>> => {
+export const deleteMachine = async (id: string): Promise<ApiResponse<Category>> => {
   const response = await api.delete<ApiResponse<Category>>(`/categories/${id}`)
 
   return response.data

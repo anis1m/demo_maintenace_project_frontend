@@ -71,14 +71,14 @@ function handleDelete(id: string) {
             {{ row[column.key] }}
           </td>
 
-          <td @click="props.view && props.view(row.id)" title="View" class="table-action">
+          <td v-if="props.view" @click="props.view(row.id)" title="View" class="table-action">
             <i class="bi bi-eye-fill" />
           </td>
 
-          <td @click="props.edit && props.edit(row.id)" title="Edit" class="table-action">
+          <td v-if="props.edit" @click="props.edit(row.id)" title="Edit" class="table-action">
             <i class="bi bi-pen-fill" />
           </td>
-          <td @click="handleDelete(row.id)" title="Delete" class="table-action">
+          <td v-if="props.delete" @click="handleDelete(row.id)" title="Delete" class="table-action">
             <i class="bi bi-trash-fill" />
           </td>
         </tr>

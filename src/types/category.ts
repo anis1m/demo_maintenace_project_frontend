@@ -5,6 +5,7 @@ export interface Category {
 }
 
 export interface CategoryForm {
+  id: number
   name: string
-  description: string
+  description?: string
 }

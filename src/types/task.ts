@@ -8,9 +8,9 @@ export interface Task {
 }
 
 export interface TaskForm {
-  id?: number
+  id: number
   name: string
-  description: string
+  description?: string
   taskdatetype?: 'Day' | 'Month' | 'Year' | null
   taskdatevalue: number | null
   completed_date: Date | null

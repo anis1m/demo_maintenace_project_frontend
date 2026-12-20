@@ -50,7 +50,7 @@ const toggleMaster = () => {
       <div v-if="isMasterOpen" class="submenu">
         <RouterLink to="/category" class="submenu-link"> Category </RouterLink>
 
-        <RouterLink to="/tasklogs" class="submenu-link"> Task Logs </RouterLink>
+        <!-- <RouterLink to="/tasklogs" class="submenu-link"> Task Logs </RouterLink>-->
 
         <RouterLink to="/tasks" class="submenu-link"> Tasks </RouterLink>
 

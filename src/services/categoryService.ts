@@ -26,7 +26,7 @@ export const createCategory = async (category: CategoryForm): Promise<ApiRespons
   return response.data
 }
 
-export const updateCategory = async (category: Category): Promise<ApiResponse<Category>> => {
+export const updateCategory = async (category: CategoryForm): Promise<ApiResponse<Category>> => {
   const response = await api.put<ApiResponse<Category>>(`/categories/${category.id}`, category)
 
   return response.data
