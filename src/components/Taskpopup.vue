@@ -6,6 +6,7 @@ import type { Machine } from '../types/machine'
 import type { Task } from '../types/task'
 import { ref, watch, reactive, computed } from 'vue'
 import { getTaskLogsByDateRange } from '../services/tasklogservice'
+import { dateformat } from '@/util/dateformatter'
 
 const props = defineProps<{
   isopen: boolean
@@ -73,6 +74,35 @@ function closePopup() {
   opentasklogtable.value = false
   openform.value = false
   Object.assign(form, initialForm())
+}
+
+function checkoffset(dueDate?: Date, completedDate?: Date): string {
+  if (!completedDate) {
+    return 'N/A'
+  }
+
+  if (!dueDate) {
+    return 'N/A'
+  }
+
+  const due = new Date(dueDate)
+  const completed = new Date(completedDate)
+
+  // Remove time component to compare calendar dates
+  due.setHours(0, 0, 0, 0)
+  completed.setHours(0, 0, 0, 0)
+
+  const difference = Math.round((completed.getTime() - due.getTime()) / (1000 * 60 * 60 * 24))
+
+  if (difference < 0) {
+    return `Early by ${Math.abs(difference)} days`
+  }
+
+  if (difference > 0) {
+    return `Overdue by ${difference} days`
+  }
+
+  return 'On time'
 }
 </script>
 <template>
@@ -164,6 +194,7 @@ function closePopup() {
               <th>Task Id</th>
               <th>Expected Completion Date</th>
               <th>Actual Completed Date</th>
+              <th>Offset</th>
             </tr>
           </thead>
 
@@ -175,8 +206,11 @@ function closePopup() {
             <tr v-else v-for="value in tasklogs">
               <td>{{ value.id }}</td>
               <td>{{ value.taskId }}</td>
-              <td>{{ value.duedate }}</td>
-              <td>{{ value.completed_date ?? 'Not Yet Completed' }}</td>
+              <td>{{ value.duedate ? dateformat(new Date(value.duedate)) : 'N/A' }}</td>
+              <td>
+                {{ value.completed_date ? dateformat(new Date(value.completed_date)) : 'N/A' }}
+              </td>
+              <td>{{ checkoffset(value.duedate, value.completed_date) }}</td>
             </tr>
           </tbody>
         </table>

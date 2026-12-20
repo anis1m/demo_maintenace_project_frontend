@@ -6,7 +6,7 @@ export interface TaskLog {
 }
 
 export interface TaskLogForm {
-  taskId: number
-  startDate: string
-  endDate: string
+  taskId?: number
+  startDate?: string
+  endDate?: string
 }
