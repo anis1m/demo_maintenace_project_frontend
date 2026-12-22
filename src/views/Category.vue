@@ -14,6 +14,7 @@ import { useToast } from 'vue-toast-notification'
 import BaseTable from '../components/BaseTable.vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ScrollContextKey } from '../context/scrollContext.ts'
+import Swal from 'sweetalert2'
 
 const toast = useToast()
 
@@ -68,7 +69,11 @@ const deleteCategory = async (id: string) => {
       if (result.message) toast.error(result.message)
     }
   } catch (error) {
-    console.error(error)
+    Swal.fire({
+      icon: 'error',
+      title: 'Failed to Delete',
+      text: 'Cannot Delete this category because one or more machines using this category',
+    })
   }
 }
 

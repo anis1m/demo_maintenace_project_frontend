@@ -20,6 +20,7 @@ import '@vueform/multiselect/themes/default.css'
 import type { Machine, MachineForm } from '../types/machine.ts'
 import {
   createMachine,
+  deleteSingleMachine,
   getAllMachines,
   getSingleMachine,
   updateMachine,
@@ -111,9 +112,9 @@ const fetchSingleMachine = async (id: string) => {
   }
 }
 
-const deleteCategory = async (id: string) => {
+const deleteMachine = async (id: string) => {
   try {
-    const result = await deleteSingleCategory(id)
+    const result = await deleteSingleMachine(id)
     if (result.success) {
       if (result.message) toast.success(result.message)
       refresh.value = !refresh.value
@@ -285,6 +286,11 @@ function resetForm() {
         </div>
       </form>
     </div>
-    <BaseTable :columns="columns" :data="machines" :edit="fetchSingleMachine" />
+    <BaseTable
+      :columns="columns"
+      :data="machines"
+      :edit="fetchSingleMachine"
+      :delete="deleteMachine"
+    />
   </div>
 </template>

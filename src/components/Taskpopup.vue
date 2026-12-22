@@ -230,7 +230,7 @@ function checkoffset(dueDate?: Date, completedDate?: Date): string {
   justify-content: center;
   align-items: center;
   padding: 20px;
-  z-index: 1000;
+  z-index: 10;
 }
 
 /* Main popup */

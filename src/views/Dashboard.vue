@@ -1,17 +1,35 @@
 <script setup lang="ts">
 import { getDueTaskLog } from '@/services/tasklogservice'
+import { updateTask } from '@/services/taskService'
 import type { Category } from '@/types/category'
 import type { Machine } from '@/types/machine'
-import type { Task } from '@/types/task'
+import type { Task, TaskForm } from '@/types/task'
 import type { TaskLog, TaskLogForm } from '@/types/tasklog'
 import { dateformat } from '@/util/dateformatter'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useToast } from 'vue-toast-notification'
 
 const form = reactive<TaskLogForm>({
   taskId: 0,
-  startDate: dateformat(new Date('2026/12/01')),
+  startDate: dateformat(new Date()),
   endDate: dateformat(new Date(new Date().setDate(new Date().getDate() + 3))),
 })
+
+const toast = useToast()
+
+const calender = ref<HTMLInputElement | null>(null)
+const openform = ref<boolean>(false)
+
+const initialtaskform: TaskForm = {
+  id: 0,
+  name: '',
+  description: '',
+  taskdatetype: null,
+  taskdatevalue: 0,
+  completed_date: null,
+}
+
+const taskform = reactive<TaskForm>(initialtaskform)
 
 const taskdata = ref<
   {
@@ -24,6 +42,7 @@ const taskdata = ref<
 
 const isLoading = ref(false)
 const errorMessage = ref('')
+const refresh = ref<boolean>(false)
 
 async function getTaskLogs() {
   try {
@@ -31,6 +50,11 @@ async function getTaskLogs() {
     errorMessage.value = ''
 
     const result = await getDueTaskLog(form)
+    if (result.success) {
+      if (result.message) toast.success(result.message)
+    } else {
+      if (result.message) toast.error(result.message)
+    }
     taskdata.value = result.data ?? []
   } catch (error) {
     console.log(error)
@@ -40,7 +64,48 @@ async function getTaskLogs() {
   }
 }
 
-onMounted(getTaskLogs)
+watch(
+  () => [form.endDate, refresh],
+  () => {
+    getTaskLogs()
+  },
+  { immediate: true },
+)
+
+const differenceDays = computed(() => {
+  if (form.startDate && form.endDate) {
+    const start = new Date(form.startDate)
+    const end = new Date(form.endDate)
+
+    return Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
+  }
+  return 0
+})
+
+async function markcompletehandler() {
+  try {
+    const result = await updateTask(taskform)
+    if (result.success) {
+      if (result.message) toast.success(result.message)
+      refresh.value = !refresh.value
+      openform.value = false
+    } else {
+      if (result.message) toast.error(result.message)
+    }
+  } catch (error) {
+    console.log(error)
+  }
+}
+
+function opentaskform(task: Task) {
+  openform.value = true
+  Object.assign(taskform, task)
+}
+
+function resetform() {
+  openform.value = false
+  Object.assign(taskform, initialtaskform)
+}
 </script>
 
 <template>
@@ -49,7 +114,18 @@ onMounted(getTaskLogs)
     <div class="page-header">
       <div>
         <h2>Pending Tasks</h2>
-        <p>Tasks that are due within the next 3 days.</p>
+        <p v-if="form.startDate && form.endDate">
+          Tasks that are due within the next
+          {{ differenceDays }} days. click <a href="#" @click="calender?.showPicker()">here</a> to
+          enter custom date
+        </p>
+        <input
+          type="date"
+          ref="calender"
+          hidden
+          :min="dateformat(new Date())"
+          v-model="form.endDate"
+        />
       </div>
 
       <div class="task-count">
@@ -86,7 +162,7 @@ onMounted(getTaskLogs)
             <span class="task-number">TASK #{{ index + 1 }}</span>
             <h3>{{ value.tasks.name }}</h3>
           </div>
-
+          <button @click="opentaskform(value.tasks)">Mark as complete</button>
           <div class="due-badge" v-if="value.ranked_logs.duedate">
             <span class="due-dot"></span>
             Due: {{ dateformat(new Date(value.ranked_logs.duedate)) }}
@@ -157,6 +233,27 @@ onMounted(getTaskLogs)
         </div>
       </div>
     </div>
+    <div v-if="openform" class="overlay">
+      <form class="popup" @submit.prevent="markcompletehandler">
+        <div class="form-group">
+          <label for="start-date">Enter Completion Date <span>*</span></label>
+          <input
+            id="start-date"
+            v-model="taskform.completed_date"
+            type="date"
+            placeholder="Enter Completion Date"
+            required
+          />
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" @click="resetform">Cancel</button>
+
+          <button type="submit" class="btn-submit">Submit</button>
+        </div>
+      </form>
+    </div>
   </div>
 </template>
 
@@ -188,6 +285,95 @@ onMounted(getTaskLogs)
   margin: 7px 0 0;
   font-size: 14px;
   color: #64748b;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+/* Main popup */
+.popup {
+  background: #ffffff;
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 14px;
+  color: #1e293b;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-group label span {
+  color: #ef4444;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+  color: #1e293b;
+  background: white;
+  outline: none;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.form-group input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Form buttons */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn-cancel {
+  background: #e2e8f0;
+  color: #334155;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+.btn-submit {
+  background: #2563eb;
+  color: white;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+.btn-submit:hover {
+  background: #1d4ed8;
 }
 
 .task-count {
@@ -245,6 +431,34 @@ onMounted(getTaskLogs)
   flex-wrap: wrap;
   padding-bottom: 17px;
   border-bottom: 1px solid #f1f5f9;
+}
+
+.card-header button {
+  padding: 9px 18px;
+  background-color: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #c8e6c9;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.card-header button:hover {
+  background-color: #2e7d32;
+  color: #ffffff;
+  border-color: #2e7d32;
+}
+
+.card-header button:active {
+  transform: scale(0.97);
+}
+
+.card-header button:focus-visible {
+  outline: 3px solid rgba(46, 125, 50, 0.25);
+  outline-offset: 2px;
 }
 
 .task-number {

@@ -26,6 +26,7 @@ const router = useRouter()
 
 function handleDelete(id: string) {
   Swal.fire({
+    icon: 'question',
     title: 'Are you sure',
     showConfirmButton: true,
     showCancelButton: true,

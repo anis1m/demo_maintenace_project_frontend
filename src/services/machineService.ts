@@ -27,8 +27,8 @@ export const updateMachine = async (machine: MachineForm): Promise<ApiResponse<M
   return response.data
 }
 
-export const deleteMachine = async (id: string): Promise<ApiResponse<Category>> => {
-  const response = await api.delete<ApiResponse<Category>>(`/categories/${id}`)
+export const deleteSingleMachine = async (id: string): Promise<ApiResponse<Category>> => {
+  const response = await api.delete<ApiResponse<Category>>(`/machines/${id}`)
 
   return response.data
 }
