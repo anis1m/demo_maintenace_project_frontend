@@ -52,6 +52,7 @@ const initialForm = (): TaskForm => ({
   taskdatetype: null,
   taskdatevalue: null,
   completed_date: null,
+  markascompleted: false,
 })
 
 const scrollToTop = inject(ScrollContextKey)

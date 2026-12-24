@@ -195,6 +195,7 @@ function checkoffset(dueDate?: Date, completedDate?: Date): string {
               <th>Expected Completion Date</th>
               <th>Actual Completed Date</th>
               <th>Offset</th>
+              <th>Task Duration</th>
             </tr>
           </thead>
 
@@ -211,6 +212,7 @@ function checkoffset(dueDate?: Date, completedDate?: Date): string {
                 {{ value.completed_date ? dateformat(new Date(value.completed_date)) : 'N/A' }}
               </td>
               <td>{{ checkoffset(value.duedate, value.completed_date) }}</td>
+              <td>{{ value.taskdatevalue ?? 'N/A' }} {{ value.taskdatetype ?? 'N/A' }}</td>
             </tr>
           </tbody>
         </table>

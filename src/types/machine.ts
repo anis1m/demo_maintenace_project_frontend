@@ -1,4 +1,4 @@
-import type { TaskForm } from './task'
+import type { TaskForm, Task } from './task'
 
 export interface MachineForm {
   id: number
@@ -13,4 +13,5 @@ export interface Machine {
   name: string
   description?: string
   categoryId: number
+  tasks?: Task[]
 }

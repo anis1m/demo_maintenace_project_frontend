@@ -27,6 +27,7 @@ const initialtaskform: TaskForm = {
   taskdatetype: null,
   taskdatevalue: 0,
   completed_date: null,
+  markascompleted: false,
 }
 
 const taskform = reactive<TaskForm>(initialtaskform)
@@ -65,7 +66,7 @@ async function getTaskLogs() {
 }
 
 watch(
-  () => [form.endDate, refresh],
+  () => [form.endDate, refresh.value],
   () => {
     getTaskLogs()
   },
@@ -84,7 +85,7 @@ const differenceDays = computed(() => {
 
 async function markcompletehandler() {
   try {
-    const result = await updateTask(taskform)
+    const result = await updateTask({ ...taskform, markascompleted: true })
     if (result.success) {
       if (result.message) toast.success(result.message)
       refresh.value = !refresh.value

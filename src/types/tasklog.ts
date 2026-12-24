@@ -3,6 +3,8 @@ export interface TaskLog {
   taskId: number
   duedate?: Date
   completed_date?: Date
+  taskdatetype?: 'Day' | 'Month' | 'Year' | null
+  taskdatevalue?: number
 }
 
 export interface TaskLogForm {

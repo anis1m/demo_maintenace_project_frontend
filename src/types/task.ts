@@ -5,6 +5,7 @@ export interface Task {
   description?: string
   taskdatetype?: 'Day' | 'Month' | 'Year' | null
   taskdatevalue: number
+  completed_date: Date
 }
 
 export interface TaskForm {
@@ -14,4 +15,5 @@ export interface TaskForm {
   taskdatetype?: 'Day' | 'Month' | 'Year' | null
   taskdatevalue: number | null
   completed_date: Date | null
+  markascompleted: boolean
 }

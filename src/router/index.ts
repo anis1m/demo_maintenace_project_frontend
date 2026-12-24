@@ -36,6 +36,11 @@ const router = createRouter({
           name: 'Machines',
           component: () => import('../views/Machines.vue'),
         },
+        {
+          path: 'machines/add/:id?',
+          name: 'AddMachine',
+          component: () => import('../views/AddMachine.vue'),
+        },
       ],
     },
   ],
