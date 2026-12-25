@@ -26,6 +26,7 @@ import { useToast } from 'vue-toast-notification'
 import { useRoute, useRouter } from 'vue-router'
 import '@vueform/multiselect/themes/default.css'
 import { dateformat } from '@/util/dateformatter.ts'
+import Swal from 'sweetalert2'
 const scrollToTop = inject(ScrollContextKey)
 const toast = useToast()
 const categories = ref<Category[]>([])
@@ -52,8 +53,22 @@ function addTask(): void {
   })
 }
 
-function removeTask(i: number): void {
-  form.tasks.splice(i, 1)
+function removeTask(i: number, task: TaskForm): void {
+  if (Object.values(task).some((x) => (x ? true : false))) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Are you sure?',
+      text: 'Are you sure you want to remove non empty task?. This action cannot be undone.',
+      showConfirmButton: true,
+      showCancelButton: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.tasks.splice(i, 1)
+      }
+    })
+  } else {
+    form.tasks.splice(i, 1)
+  }
 }
 
 const handleTaskDateInput = (event: Event, task: TaskForm) => {
@@ -257,7 +272,7 @@ watch(
                 <button
                   type="button"
                   class="remove-task-btn"
-                  @click="removeTask(index)"
+                  @click="removeTask(index, task)"
                   title="Remove task"
                 >
                   <i class="bi bi-trash3"></i>
