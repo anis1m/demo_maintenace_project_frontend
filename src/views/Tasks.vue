@@ -163,6 +163,7 @@ function resetForm() {
             placeholder="Enter Task Name..."
             type="text"
             maxlength="200"
+            required
           />
         </div>
         <div class="form-group">
@@ -194,16 +195,18 @@ function resetForm() {
             :value="form.taskdatevalue ?? ''"
             @input="handleTaskDateInput"
             placeholder="Enter Task Date Value"
+            required
           />
         </div>
 
         <div class="form-group">
-          <label for="task.completed_date">Completion Date</label>
+          <label for="task.completed_date">Completion Date <span>*</span></label>
           <input
             id="task.completed_date"
             v-model="form.completed_date"
             placeholder="Enter Last Completion Date..."
             type="date"
+            required
           />
         </div>
         <!-- Actions -->
