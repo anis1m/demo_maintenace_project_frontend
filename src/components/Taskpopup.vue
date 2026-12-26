@@ -202,7 +202,7 @@ function checkoffset(dueDate?: Date, completedDate?: Date): string {
 
           <tbody>
             <tr v-if="!hasData">
-              <td colspan="4">No records found</td>
+              <td colspan="7">No records found</td>
             </tr>
 
             <tr v-else v-for="value in tasklogs">
