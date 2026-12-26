@@ -16,4 +16,5 @@ export interface TaskForm {
   taskdatevalue: number | null
   completed_date: Date | null
   markascompleted: boolean
+  remarks?: string
 }

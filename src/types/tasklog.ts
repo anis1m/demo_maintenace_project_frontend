@@ -5,6 +5,7 @@ export interface TaskLog {
   completed_date?: Date
   taskdatetype?: 'Day' | 'Month' | 'Year' | null
   taskdatevalue?: number
+  remarks?: string
 }
 
 export interface TaskLogForm {

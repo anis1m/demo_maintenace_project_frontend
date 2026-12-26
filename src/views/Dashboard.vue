@@ -28,6 +28,7 @@ const initialtaskform: TaskForm = {
   taskdatevalue: 0,
   completed_date: null,
   markascompleted: false,
+  remarks: '',
 }
 
 const taskform = reactive<TaskForm>(initialtaskform)
@@ -245,6 +246,16 @@ function resetform() {
             placeholder="Enter Completion Date"
             required
           />
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            v-model.trim="taskform.remarks"
+            placeholder="Enter Remarks"
+            rows="4"
+            maxlength="500"
+          ></textarea>
         </div>
 
         <!-- Actions -->
